@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मैच गेम</title>
+<style>
+  body { font-family: sans-serif; background: #1a1a2e; color: #fff; text-align: center; margin: 0; padding: 16px; }
+  h1 { margin: 8px 0; }
+  #info { margin: 8px 0 16px; font-size: 18px; }
+  #board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 360px; margin: 0 auto; }
+  .card { aspect-ratio: 1; background: #16213e; border-radius: 12px; font-size: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform 0.3s; }
+  .card.open, .card.done { background: #e94560; }
+  .card.done { opacity: 0.6; }
+  button { margin-top: 20px; padding: 10px 24px; font-size: 18px; border: none; border-radius: 8px; background: #0f3460; color: #fff; }
+</style>
+</head>
+<body>
+<h1>मैच गेम</h1>
+<div id="info">चालें: <span id="moves">0</span></div>
+<div id="board"></div>
+<div id="msg"></div>
+<button onclick="start()">नया गेम</button>
+<script>
+  const emojis = ['🍎','🍌','🍇','🍒','🍉','🍋','🥭','🍓'];
+  let first = null, lock = false, moves = 0, matched = 0;
+  function start() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    document.getElementById('msg').textContent = '';
+    moves = 0; matched = 0; first = null; lock = false;
+    document.getElementById('moves').textContent = 0;
+    const cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+    cards.forEach(e => {
+      const d = document.createElement('div');
+      d.className = 'card';
+      d.dataset.e = e;
+      d.onclick = () => flip(d);
+      board.appendChild(d);
+    });
+  }
+  function flip(c) {
+    if (lock || c.classList.contains('open') || c.classList.contains('done')) return;
+    c.classList.add('open');
+    c.textContent = c.dataset.e;
+    if (!first) { first = c; return; }
+    moves++;
+    document.getElementById('moves').textContent = moves;
+    if (first.dataset.e === c.dataset.e) {
+      first.classList.add('done'); c.classList.add('done');
+      matched++;
+      first = null;
+      if (matched === emojis.length) document.getElementById('msg').textContent = '🎉 शाबाश! ' + moves + ' चालों में जीत गए!';
+    } else {
+      lock = true;
+      setTimeout(() => {
+        first.classList.remove('open'); c.classList.remove('open');
+        first.textContent = ''; c.textContent = '';
+        first = null; lock = false;
+      }, 800);
+    }
+  }
+  start();
+</script>
+</body>
+</html>
